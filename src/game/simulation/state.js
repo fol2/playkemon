@@ -22,10 +22,25 @@ export function createDefaultState() {
     },
     upgrades: {
       blaster: 0,
+      heavyBlaster: 0,
+      armour: 0,
+      freezyKnife: 0,
+      medicBadge: 0,
       engine: 0,
       wateringCan: 0,
       petBed: 0,
       charm: 0
+    },
+    characters: {
+      piko: 1,
+      nova: 0,
+      bramble: 0,
+      mender: 0
+    },
+    shootingCampaign: {
+      level: 1,
+      clearedLevel: 0,
+      selectedCharacter: "piko"
     },
     pet: {
       name: "Piko",
@@ -69,6 +84,8 @@ export function normaliseState(candidate) {
     ...candidate,
     inventory: { ...defaults.inventory, ...(candidate.inventory || {}) },
     upgrades: { ...defaults.upgrades, ...(candidate.upgrades || {}) },
+    characters: { ...defaults.characters, ...(candidate.characters || {}) },
+    shootingCampaign: { ...defaults.shootingCampaign, ...(candidate.shootingCampaign || {}) },
     pet: { ...defaults.pet, ...(candidate.pet || {}) },
     garden: {
       ...defaults.garden,
@@ -90,10 +107,29 @@ export function normaliseState(candidate) {
   state.inventory.treats = clampInteger(state.inventory.treats, 0, 999);
 
   state.upgrades.blaster = clampInteger(state.upgrades.blaster, 0, 5);
+  state.upgrades.heavyBlaster = clampInteger(state.upgrades.heavyBlaster, 0, 5);
+  state.upgrades.armour = clampInteger(state.upgrades.armour, 0, 5);
+  state.upgrades.freezyKnife = clampInteger(state.upgrades.freezyKnife, 0, 1);
+  state.upgrades.medicBadge = clampInteger(state.upgrades.medicBadge, 0, 5);
   state.upgrades.engine = clampInteger(state.upgrades.engine, 0, 5);
   state.upgrades.wateringCan = clampInteger(state.upgrades.wateringCan, 0, 5);
   state.upgrades.petBed = clampInteger(state.upgrades.petBed, 0, 5);
   state.upgrades.charm = clampInteger(state.upgrades.charm, 0, 5);
+
+  state.characters.piko = 1;
+  state.characters.nova = clampInteger(state.characters.nova, 0, 1);
+  state.characters.bramble = clampInteger(state.characters.bramble, 0, 1);
+  state.characters.mender = clampInteger(state.characters.mender, 0, 1);
+
+  state.shootingCampaign.level = clampInteger(state.shootingCampaign.level, 1, 500);
+  state.shootingCampaign.clearedLevel = clampInteger(state.shootingCampaign.clearedLevel, 0, 500);
+  state.shootingCampaign.level = Math.max(
+    state.shootingCampaign.level,
+    Math.min(500, state.shootingCampaign.clearedLevel + 1)
+  );
+  if (!state.characters[state.shootingCampaign.selectedCharacter]) {
+    state.shootingCampaign.selectedCharacter = "piko";
+  }
 
   state.pet.hunger = clampInteger(state.pet.hunger, 0, 100);
   state.pet.happiness = clampInteger(state.pet.happiness, 0, 100);
@@ -151,10 +187,10 @@ function normalisePlots(candidatePlots, defaultPlots) {
   return defaultPlots.map((defaultPlot, index) => {
     const plot = source[index] || defaultPlot;
     return {
-    crop: typeof plot?.crop === "string" ? plot.crop : null,
-    growth: clampInteger(plot?.growth, 0, 100),
-    water: clampInteger(plot?.water, 0, 100),
-    ready: Boolean(plot?.ready)
+      crop: typeof plot?.crop === "string" ? plot.crop : null,
+      growth: clampInteger(plot?.growth, 0, 100),
+      water: clampInteger(plot?.water, 0, 100),
+      ready: Boolean(plot?.ready)
     };
   });
 }

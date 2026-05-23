@@ -13,7 +13,7 @@ export function createDrawingView(scene) {
 
       switch (snapshot.id) {
         case MODE_IDS.SHOOTING:
-          drawShooting(graphics, snapshot);
+          drawShooting(graphics, snapshot, drawText);
           break;
         case MODE_IDS.RACING:
           drawRacing(graphics, snapshot);
@@ -95,7 +95,7 @@ function drawHub(g, snapshot) {
   }
 }
 
-function drawShooting(g, snapshot) {
+function drawShooting(g, snapshot, drawText) {
   g.fillStyle(0x171c26, 1);
   g.fillRect(0, 0, 960, 540);
   g.lineStyle(1, 0x2d394b, 0.65);
@@ -117,30 +117,66 @@ function drawShooting(g, snapshot) {
   }
 
   for (const enemy of snapshot.enemies) {
+    const frozen = enemy.freezeTimer > 0;
     g.fillStyle(0x000000, 0.25);
     g.fillEllipse(enemy.x, enemy.y + enemy.radius, enemy.radius * 2, 10);
-    g.fillStyle(enemy.colour, 1);
-    g.fillCircle(enemy.x + Math.sin(enemy.wobble) * 3, enemy.y, enemy.radius);
+    g.fillStyle(frozen ? 0x9eeaff : enemy.colour, 1);
+    if (enemy.isBoss) {
+      g.fillCircle(enemy.x + Math.sin(enemy.wobble) * 3, enemy.y, enemy.radius);
+      g.fillCircle(enemy.x - 18, enemy.y - 22, 15);
+      g.fillCircle(enemy.x + 18, enemy.y - 22, 15);
+      drawBar(g, enemy.x - 62, enemy.y - 58, 124, 10, enemy.health / enemy.maxHealth, 0xe84966, 0x3a2433);
+    } else {
+      g.fillCircle(enemy.x + Math.sin(enemy.wobble) * 3, enemy.y, enemy.radius);
+    }
+    if (frozen) {
+      g.lineStyle(3, 0xc7f8ff, 0.85);
+      g.strokeCircle(enemy.x, enemy.y, enemy.radius + 4);
+    }
     g.fillStyle(0xfff4d2, 1);
     g.fillCircle(enemy.x - 4, enemy.y - 4, 3);
   }
 
   for (const pickup of snapshot.pickups) {
-    g.fillStyle(0xffcb45, Math.max(0, 1 - pickup.age / 900));
-    g.fillCircle(pickup.x, pickup.y, 9);
+    if (pickup.kind === "heal") {
+      g.fillStyle(0x72df87, Math.max(0.35, 1 - pickup.age / 7000));
+      g.fillCircle(pickup.x, pickup.y, 12);
+      g.fillStyle(0x143021, 1);
+      g.fillRect(pickup.x - 7, pickup.y - 2, 14, 4);
+      g.fillRect(pickup.x - 2, pickup.y - 7, 4, 14);
+    } else {
+      g.fillStyle(0xffcb45, Math.max(0, 1 - pickup.age / 900));
+      g.fillCircle(pickup.x, pickup.y, 9);
+    }
   }
 
   const p = snapshot.player;
   g.fillStyle(0x000000, 0.25);
   g.fillEllipse(p.x, p.y + 18, 42, 14);
-  g.fillStyle(0x63d1ff, 1);
-  g.fillCircle(p.x, p.y, p.radius);
-  g.fillStyle(0xfff5bf, 1);
-  g.fillCircle(p.x + p.aimX * 10, p.y + p.aimY * 10, 6);
-  drawBar(g, 32, 30, 190, 14, p.health / 100, 0x55df7f, 0x5d2a36);
-
+  g.fillStyle(p.colour || 0x63d1ff, 1);
   if (snapshot.gameOver) {
-    drawBanner(g, 480, 270, 420, 90, 0x241923, 0xe84966);
+    g.fillEllipse(p.x, p.y + 10, p.radius * 2.5, p.radius * 1.15);
+    g.fillStyle(0xfff5bf, 1);
+    g.fillCircle(p.x + 12, p.y + 5, 4);
+  } else {
+    g.fillCircle(p.x, p.y, p.radius);
+    g.fillStyle(0xfff5bf, 1);
+    g.fillCircle(p.x + p.aimX * 10, p.y + p.aimY * 10, 6);
+  }
+  drawBar(g, 32, 30, 190, 14, p.health / p.maxHealth, 0x55df7f, 0x5d2a36);
+
+  if (snapshot.gameOver || snapshot.levelCleared) {
+    const colour = snapshot.gameOver ? 0xe84966 : 0x72df87;
+    const fill = snapshot.gameOver ? 0x241923 : 0x163124;
+    drawBanner(g, 480, 270, 560, 104, fill, colour);
+    drawText(snapshot.resultText, 480, 270, {
+      fontFamily: "Verdana, Arial, sans-serif",
+      fontSize: "34px",
+      fontStyle: "900",
+      color: snapshot.gameOver ? "#ffc4cb" : "#d8ffe1",
+      stroke: "#121820",
+      strokeThickness: 6
+    });
   }
 }
 

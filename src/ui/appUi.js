@@ -14,6 +14,7 @@ const ACTIONS_BY_MODE = Object.freeze({
   [MODE_IDS.HUB]: [{ id: "cheer", label: "Ready" }],
   [MODE_IDS.SHOOTING]: [
     { id: "fire", label: "Blast" },
+    { id: "character", label: "Character" },
     { id: "reset", label: "Retry" }
   ],
   [MODE_IDS.RACING]: [
@@ -30,6 +31,13 @@ const ACTIONS_BY_MODE = Object.freeze({
     { id: "play", label: "Play" },
     { id: "rest", label: "Rest" }
   ]
+});
+
+const CHARACTER_NAMES = Object.freeze({
+  piko: "Piko",
+  nova: "Nova",
+  bramble: "Bramble",
+  mender: "Mender"
 });
 
 export function createAppUi({ document, state, onModeSelect, onShopPurchase, onAction, onResetSave }) {
@@ -131,9 +139,13 @@ export function createAppUi({ document, state, onModeSelect, onShopPurchase, onA
   function renderInventory() {
     const petMood = Math.round((state.pet.happiness + state.pet.energy + (100 - state.pet.hunger)) / 3);
     const entries = [
+      ["Shooting level", state.shootingCampaign.level],
+      ["Character", CHARACTER_NAMES[state.shootingCampaign.selectedCharacter] || "Piko"],
       ["Seeds", state.inventory.seeds],
       ["Food", state.inventory.food],
       ["Treats", state.inventory.treats],
+      ["Armour", `Lv ${state.upgrades.armour}`],
+      ["Freezy knife", state.upgrades.freezyKnife ? "Owned" : "No"],
       ["Pet mood", `${petMood}%`],
       ["Best blast", state.records.shooting],
       ["Best race", `${state.records.racing} m`],

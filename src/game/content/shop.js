@@ -2,11 +2,81 @@ export const SHOP_ITEMS = Object.freeze([
   {
     id: "blaster",
     name: "Blaster Coil",
-    category: "Shooting",
+    category: "Weapon",
     price: 45,
     description: "Faster shots and stronger blasts.",
     maxLevel: 5,
     target: ["upgrades", "blaster"],
+    amount: 1
+  },
+  {
+    id: "heavy_blaster",
+    name: "Heavy Blaster",
+    category: "Weapon",
+    price: 160,
+    description: "Adds heavy damage for tougher baddies and bosses.",
+    maxLevel: 5,
+    target: ["upgrades", "heavyBlaster"],
+    amount: 1
+  },
+  {
+    id: "guard_armour",
+    name: "Guard Armour",
+    category: "Armour",
+    price: 140,
+    description: "Raises health and softens baddie hits.",
+    maxLevel: 5,
+    target: ["upgrades", "armour"],
+    amount: 1
+  },
+  {
+    id: "freezy_knife",
+    name: "Freezy Knife",
+    category: "Item",
+    price: 350,
+    description: "Freezes baddies when your shots hit them.",
+    maxLevel: 1,
+    target: ["upgrades", "freezyKnife"],
+    amount: 1
+  },
+  {
+    id: "medic_badge",
+    name: "Medic Badge",
+    category: "Item",
+    price: 95,
+    description: "Makes healing pickups stronger and more common.",
+    maxLevel: 5,
+    target: ["upgrades", "medicBadge"],
+    amount: 1
+  },
+  {
+    id: "nova_character",
+    name: "Nova",
+    category: "Character",
+    price: 220,
+    description: "A quick shooter with faster blasts.",
+    maxLevel: 1,
+    target: ["characters", "nova"],
+    amount: 1
+  },
+  {
+    id: "bramble_character",
+    name: "Bramble",
+    category: "Character",
+    price: 300,
+    description: "A sturdy character with extra armour.",
+    maxLevel: 1,
+    target: ["characters", "bramble"],
+    amount: 1
+  },
+  {
+    id: "mender_character",
+    name: "Mender",
+    category: "Character",
+    price: 420,
+    description: "A careful character who gets better healing.",
+    maxLevel: 1,
+    target: ["characters", "mender"],
     amount: 1
   },
   {
