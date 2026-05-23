@@ -153,6 +153,10 @@ export function createShootingMode(sharedState) {
       movePlayer(delta, input);
       updateBullets(delta);
       updateEnemies(delta);
+      if (outcome !== "running") {
+        updateRecord(sharedState, "shooting", score);
+        return;
+      }
       updatePickups(delta);
       maybeFire(delta, input);
       maybeSpawnEnemy(delta);
@@ -341,7 +345,7 @@ export function createShootingMode(sharedState) {
       }
     }
 
-    if (player.health <= 0) {
+    if (outcome === "running" && player.health <= 0) {
       player.health = 0;
       player.downed = true;
       outcome = "gameOver";

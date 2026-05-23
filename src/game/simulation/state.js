@@ -127,7 +127,10 @@ export function normaliseState(candidate) {
     state.shootingCampaign.level,
     Math.min(500, state.shootingCampaign.clearedLevel + 1)
   );
-  if (!state.characters[state.shootingCampaign.selectedCharacter]) {
+  if (
+    !Object.prototype.hasOwnProperty.call(state.characters, state.shootingCampaign.selectedCharacter) ||
+    !state.characters[state.shootingCampaign.selectedCharacter]
+  ) {
     state.shootingCampaign.selectedCharacter = "piko";
   }
 

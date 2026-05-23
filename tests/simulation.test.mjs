@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { SHOP_ITEMS } from "../src/game/content/shop.js";
 import {
   applyShootingHitEffects,
+  createShootingMode,
   cycleShootingCharacter,
   getBaddieCoinReward,
   getBossCoinReward,
@@ -136,6 +137,14 @@ test("normaliseState repairs malformed values without losing valid progress", ()
   assert.equal(state.pet.happiness, 0);
 });
 
+test("normaliseState rejects inherited selected character names", () => {
+  const state = normaliseState({
+    shootingCampaign: { selectedCharacter: "toString" }
+  });
+
+  assert.equal(state.shootingCampaign.selectedCharacter, "piko");
+});
+
 test("save loading falls back to defaults when storage data is invalid", () => {
   const storage = createMemoryStorage();
   storage.setItem(STORAGE_KEY, "{bad-json");
@@ -241,6 +250,52 @@ test("shooting armour and freezy knife alter combat helpers", () => {
   assert.equal(armouredStats.damageTakenMultiplier < baseStats.damageTakenMultiplier, true);
   assert.equal(applyShootingHitEffects(enemy, state), true);
   assert.equal(enemy.freezeTimer > 0, true);
+});
+
+test("boss defeat wins the level when player health hits zero in the same tick", () => {
+  const state = createDefaultState();
+  const mode = createShootingMode(state);
+  const snapshot = mode.snapshot();
+
+  snapshot.player.health = 0;
+  snapshot.enemies.push({
+    type: "boss",
+    label: "Final Boss",
+    isBoss: true,
+    x: snapshot.player.x,
+    y: snapshot.player.y,
+    radius: 10,
+    health: 1,
+    maxHealth: 1,
+    speed: 0,
+    damageRate: 0,
+    wobble: 0,
+    colour: 0x9c5cff,
+    freezeTimer: 0
+  });
+  snapshot.bullets.push({
+    x: snapshot.player.x,
+    y: snapshot.player.y,
+    dx: 0,
+    dy: 0,
+    speed: 0,
+    damage: 2,
+    life: 100,
+    radius: 5
+  });
+
+  mode.update(16, {
+    up: false,
+    down: false,
+    left: false,
+    right: false,
+    fire: false,
+    pointer: { isDown: false, x: 0, y: 0 }
+  });
+
+  assert.equal(mode.snapshot().levelCleared, true);
+  assert.equal(mode.snapshot().gameOver, false);
+  assert.equal(state.shootingCampaign.level, 2);
 });
 
 function createMemoryStorage() {
