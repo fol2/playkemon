@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Playkemon</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./src/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="game-stage" aria-label="Playkemon game">
+        <header class="top-bar">
+          <div>
+            <p class="kicker">Gotta play them all</p>
+            <h1>Playkemon</h1>
+          </div>
+          <div class="wallet" data-wallet>0 coins</div>
+        </header>
+
+        <div class="canvas-wrap">
+          <div id="game-root" class="game-root"></div>
+        </div>
+
+        <nav class="mode-list" data-mode-list aria-label="Game modes"></nav>
+        <div class="action-list" data-action-list aria-label="Actions"></div>
+      </section>
+
+      <aside class="side-panel">
+        <section class="status-panel">
+          <div class="panel-heading">
+            <h2 data-active-title>Playkemon Park</h2>
+            <button type="button" class="text-button" data-reset-save>Reset Save</button>
+          </div>
+          <p class="message" data-message data-type="info" aria-live="polite">Welcome to Playkemon.</p>
+          <ul class="status-list" data-status-list></ul>
+          <ul class="inventory-list" data-inventory-list></ul>
+        </section>
+
+        <section class="shop-panel">
+          <h2>Shop</h2>
+          <ul class="shop-list" data-shop-list></ul>
+        </section>
+      </aside>
+    </main>
+  </body>
+</html>
